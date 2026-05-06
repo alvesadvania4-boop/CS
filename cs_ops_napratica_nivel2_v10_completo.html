@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CS Ops Na Prática — Nível 2</title>
+<style>
+:root{
+  --bg:#f7f2ea;--card:#fffdf8;--soft:#f1eadf;--soft2:#f8f4ec;--text:#1f1e1a;--muted:#766f64;--line:#ded4c5;
+  --green:#34751b;--greenbg:#e8f4dd;--blue:#175f9f;--bluebg:#e6f1fb;--orange:#a96510;--orangebg:#fbecd2;
+  --red:#b23b36;--redbg:#f8ddda;--purple:#4d43a3;--purplebg:#efedfe;--teal:#0b735d;--tealbg:#def4ec;
+  --shadow:0 14px 38px rgba(46,36,20,.08);--radius:18px
+}
+*{box-sizing:border-box}
+body{
+  margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:linear-gradient(135deg,#fbfaf6,#efe7da);color:var(--text);font-size:14px
+}
+.app{max-width:1420px;margin:auto;padding:24px}
+.top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:16px}
+h1{font-size:29px;margin:0;letter-spacing:-.045em}
+.sub{color:var(--muted);line-height:1.45;margin-top:6px;max-width:900px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+button,.btn{
+  border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 13px;font-weight:750;cursor:pointer;color:var(--text);font-size:13px
+}
+button:hover,.btn:hover{background:var(--soft)}
+.primary{background:#1f1e1a;color:#fff;border-color:#1f1e1a}.primary:hover{background:#3a3831}
+.danger{color:var(--red)}.smallbtn{font-size:12px;padding:6px 9px;border-radius:10px}
+.tabs{display:flex;gap:8px;overflow:auto;margin:16px 0 18px;padding-bottom:4px}
+.tab{white-space:nowrap}.tab.on{background:#1f1e1a;color:#fff;border-color:#1f1e1a}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.card{background:rgba(255,253,248,.94);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.s12{grid-column:span 12}.s9{grid-column:span 9}.s8{grid-column:span 8}.s7{grid-column:span 7}.s6{grid-column:span 6}.s5{grid-column:span 5}.s4{grid-column:span 4}.s3{grid-column:span 3}
+h2{font-size:16px;margin:0;letter-spacing:-.02em}.title{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:13px}.small{font-size:12px;color:var(--muted)}
+.metric .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}.metric .val{font-size:30px;font-weight:850;letter-spacing:-.05em;margin:5px 0}.metric .hint{font-size:12px;color:var(--muted)}
+label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px;display:block}
+input,select,textarea{
+  width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 11px;font:inherit;color:var(--text)
+}
+textarea{min-height:150px;resize:vertical;line-height:1.5}
+.form{display:grid;grid-template-columns:repeat(12,1fr);gap:10px}
+.f12{grid-column:span 12}.f8{grid-column:span 8}.f6{grid-column:span 6}.f4{grid-column:span 4}.f3{grid-column:span 3}.f2{grid-column:span 2}
+.badge{display:inline-flex;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;align-items:center;gap:4px}
+.ok{background:var(--greenbg);color:var(--green)}.info{background:var(--bluebg);color:var(--blue)}.warn{background:var(--orangebg);color:var(--orange)}.bad{background:var(--redbg);color:var(--red)}.purple{background:var(--purplebg);color:var(--purple)}.teal{background:var(--tealbg);color:var(--teal)}.gray{background:#ece7dd;color:#666056}
+table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--line);padding:9px 8px}td{border-bottom:1px solid #ebe4d8;padding:10px 8px;vertical-align:top}tr:hover td{background:#faf7f0}
+.hidden{display:none!important}
+.product-tabs,.filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}.product-tabs button.on,.filters button.on{background:#1f1e1a;color:white}
+.upload{border:1.5px dashed #cfc5b5;border-radius:16px;padding:18px;text-align:center;background:#fbf8f1;cursor:pointer;display:block}.upload:hover{background:#f3eee5}.upload strong{display:block}.upload p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.alert{border-left:4px solid var(--orange);background:var(--orangebg);border-radius:13px;padding:11px 13px}.alert.okal{border-color:var(--green);background:var(--greenbg)}.alert.badal{border-color:var(--red);background:var(--redbg)}.alert.infoal{border-color:var(--blue);background:var(--bluebg)}
+.regua-card{display:grid;grid-template-columns:1fr 360px;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.regua-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:9px}
+.regua-title{font-weight:850;font-size:16px;margin:5px 0 2px}.meta{font-size:12px;color:var(--muted);line-height:1.4}
+.msgbox{background:#fbf8f1;border:1px solid var(--line);border-radius:15px;padding:12px;margin-top:9px}
+.side{background:#faf7f0;border:1px solid var(--line);border-radius:15px;padding:12px}
+.side .row{margin-bottom:10px}
+.side-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.version{font-size:12px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;margin:7px 0;color:var(--muted)}
+.template{white-space:pre-wrap;background:#f8f4ec;border:1px solid var(--line);border-radius:14px;padding:12px;line-height:1.5}
+.kpi{display:flex;align-items:center;gap:8px;margin:8px 0}.track{height:8px;background:#e4dccf;border-radius:99px;flex:1;overflow:hidden}.bar{height:100%;background:#1f1e1a;border-radius:99px}.kpi span:first-child{width:120px;color:var(--muted);font-size:12px}.kpi b{width:46px;text-align:right}
+.floating{position:sticky;top:10px;z-index:2}
+@media(max-width:1050px){.regua-card{grid-template-columns:1fr}.s9,.s8,.s7,.s6,.s5,.s4,.s3,.f8,.f6,.f4,.f3,.f2{grid-column:span 12}.top{flex-direction:column}.actions{justify-content:flex-start}}
+@media print{.tabs,.actions,button,.btn,.side-actions,.filters,.product-tabs{display:none!important}.card,.regua-card{box-shadow:none;break-inside:avoid}.app{padding:0}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div>
+      <h1>CS Ops Na Prática — Nível 2</h1>
+      <div class="sub">
+        Sistema operacional para CS/CX/CRM: certificados separados dos produtos, réguas editáveis, histórico de versões,
+        status por mensagem, campanhas Zenvia, Salesforce, tarefas por produto e análise executiva.
+      </div>
+    </div>
+    <div class="actions">
+      <button onclick="seed()">Carregar exemplos</button>
+      <button onclick="exportJSON()">Backup JSON</button>
+      <label class="btn">Restaurar JSON<input type="file" accept=".json" onchange="importJSON(event)" style="display:none"></label>
+      <button onclick="downloadTemplates()">Baixar modelos CSV</button>
+      <button class="primary" onclick="openTab('dashboard')">Dashboard</button>
+    </div>
+  </div>
+
+  <div id="tabs" class="tabs"></div>
+
+  <section id="dashboard" class="page"></section>
+  <section id="certificados" class="page hidden"></section>
+  <section id="produtos" class="page hidden"></section>
+  <section id="reguas" class="page hidden"></section>
+  <section id="tarefas" class="page hidden"></section>
+  <section id="analise" class="page hidden"></section>
+  <section id="config" class="page hidden"></section>
+</div>
+
+<script>
+const KEY='cs_ops_napratica_nivel2_v10';
+const PRODUCTS={
+  carreira:{nome:'Carreira de Excelência',curto:'Carreira',data:'23/05/2026 presencial · 20/06/2026 online',desc:'Curso híbrido gratuito, presencial em +15 cidades, 4 semanas de Salto e encontro online de reconhecimento.'},
+  conferencia:{nome:'Conferência de Carreira',curto:'Conferência',data:'10/08/2026 · São Paulo/SP',desc:'Evento gratuito presencial com +20 empresas, +200 vagas, preparação pré-evento e processos seletivos no mesmo dia.'}
+};
+const tipos=['Todos','Nutrição','Conversão','Engajamento'];
+const tabs=[['dashboard','Dashboard'],['certificados','Certificados'],['produtos','Produtos + Planilhas'],['reguas','Réguas Editáveis'],['tarefas','Tarefas por Produto'],['analise','Análise'],['config','Como usar']];
+let product='carreira', tipoFiltro='Todos', statusFiltro='Todos';
+let db=load();
+
+function base(){
+  return {
+    cert:{prontos:'nao',disparados:'nao',data:'',link:''},
+    reguas:defaultReguas(),
+    campanhas:[],
+    salesforce:{carreira:[],conferencia:[]},
+    tarefas:[]
+  }
+}
+function load(){
+  try{
+    let old=JSON.parse(localStorage.getItem(KEY)||'{}');
+    let b=base();
+    return {
+      cert:old.cert||b.cert,
+      reguas:old.reguas&&old.reguas.length?old.reguas:b.reguas,
+      campanhas:old.campanhas||[],
+      salesforce:old.salesforce||b.salesforce,
+      tarefas:old.tarefas||[]
+    }
+  }catch(e){return base()}
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function uid(){return Math.random().toString(36).slice(2,10)}
+function today(){return new Date().toISOString().slice(0,10)}
+function fmt(d){if(!d)return '—';let [y,m,day]=String(d).split('-');return y&&m&&day?`${day}/${m}/${y}`:d}
+function esc(s=''){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+function get(id){return document.getElementById(id)?.value?.trim()||''}
+function setv(id,v){let e=document.getElementById(id);if(e)e.value=v||''}
+function pct(a,b){return b?Math.round((+a||0)/(+b||0)*100):0}
+function badge(t,c){return `<span class="badge ${c}">${esc(t)}</span>`}
+function tipoClass(t){return t==='Nutrição'?'teal':t==='Conversão'?'ok':t==='Engajamento'?'purple':'gray'}
+function statusClass(s){return s==='Enviada'?'ok':s==='Agendada'?'info':s==='Pausada'?'warn':'warn'}
+function toast(t){let e=document.createElement('div');e.textContent=t;e.style.cssText='position:fixed;right:20px;bottom:20px;background:#1f1e1a;color:white;padding:11px 14px;border-radius:12px;z-index:10;box-shadow:0 16px 30px rgba(0,0,0,.2)';document.body.appendChild(e);setTimeout(()=>e.remove(),1600)}
+function copy(t){navigator.clipboard.writeText(t);toast('Copiado')}
+function initTabs(){document.getElementById('tabs').innerHTML=tabs.map(([id,n])=>`<button class="tab ${id==='dashboard'?'on':''}" data-id="${id}" onclick="openTab('${id}')">${n}</button>`).join('')}
+function openTab(id){document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.id===id));render(id)}
+function active(){return document.querySelector('.tab.on')?.dataset.id||'dashboard'}
+function render(forced){let a=forced||active();if(a==='dashboard')renderDashboard();if(a==='certificados')renderCertificados();if(a==='produtos')renderProdutos();if(a==='reguas')renderReguas();if(a==='tarefas')renderTarefas();if(a==='analise')renderAnalise();if(a==='config')renderConfig()}
+
+function defaultReguas(){
+  const mk=(produto,tipo,nome,quando,canal,objetivo,texto)=>({id:uid(),produto,tipo,nome,quando,canal,objetivo,texto,status:'Não enviada',dataEnvio:'',campanhaZenvia:'',versions:[]});
+  return [
+    mk('carreira','Conversão','Confirmação de inscrição','D0','E-mail','Confirmar inscrição e orientar próximos passos',
+`Assunto: Sua inscrição no Carreira de Excelência está confirmada
+
+Oi, {nome}! Tudo bem?
+
+Sua inscrição no Carreira de Excelência está confirmada. O programa é uma experiência gratuita da Na Prática para te ajudar a dar clareza, direção e prática para os próximos passos da sua carreira.
+
+O encontro presencial acontece em 23/05/2026 em diversas cidades, e depois você terá 4 semanas para desenvolver o seu Salto — um projeto prático para transformar aprendizado em ação.
+
+Próximo passo: acompanhe seu e-mail e o grupo de WhatsApp da sua turma para receber orientações oficiais.`),
+    mk('carreira','Nutrição','Preparação: clareza de carreira','D+2','WhatsApp','Ajudar participante a chegar mais preparado',
+`Antes do nosso encontro, uma provocação rápida:
+
+Qual problema da sua carreira você quer começar a resolver agora?
+
+Pode ser falta de clareza, dificuldade de se posicionar, insegurança para processos seletivos ou vontade de construir um plano mais concreto.
+
+Guarde essa resposta. Ela vai te ajudar a aproveitar melhor o Carreira de Excelência.`),
+    mk('carreira','Conversão','Lembrete presencial D-7','D-7','WhatsApp + E-mail','Reduzir no-show e reforçar logística',
+`Falta 1 semana para o nosso encontro presencial do Carreira de Excelência.
+
+Confirme na sua agenda:
+Data: 23/05/2026
+Formato: presencial
+Objetivo: sair com mais clareza e próximos passos concretos para sua carreira.
+
+Nos próximos dias enviaremos orientações finais de horário, local e preparação. Fique de olho.`),
+    mk('carreira','Engajamento','Pós-presencial: início do Salto','D+1','WhatsApp','Ativar execução após o encontro',
+`Agora começa uma parte essencial do Carreira de Excelência: o seu Salto.
+
+O Salto é o momento de transformar reflexão em ação. Escolha um desafio real da sua carreira e avance nele durante as próximas 4 semanas.
+
+Não precisa ser perfeito. Precisa ser concreto, possível e conectado com o que você quer construir.`),
+    mk('carreira','Nutrição','Semana 2 do Salto: execução pragmática','Semana 2','WhatsApp','Manter progresso durante a jornada',
+`Check-in rápido do seu Salto:
+
+1. O que você já começou?
+2. O que travou?
+3. Qual é o próximo passo pequeno que você consegue executar ainda esta semana?
+
+Carreira se constrói com reflexão, mas também com movimento. Escolha uma ação e avance.`),
+    mk('carreira','Conversão','Lembrete encontro online','D-2 online','WhatsApp + E-mail','Garantir presença no encontro online',
+`Estamos chegando ao encontro online de fechamento do Carreira de Excelência.
+
+Será o momento de reconhecer os Saltos desenvolvidos, compartilhar aprendizados e fechar a experiência com próximos passos.
+
+Data: 20/06/2026
+Separe esse momento na agenda e venha preparado para celebrar sua evolução.`),
+    mk('carreira','Engajamento','NPS e fechamento','D+1 online','E-mail','Coletar feedback e fechar ciclo',
+`Oi, {nome}!
+
+Queremos saber como foi sua experiência no Carreira de Excelência.
+
+Sua resposta ajuda a Na Prática a melhorar a jornada para outros jovens. A pesquisa é rápida e leva menos de 3 minutos:
+{link_nps}
+
+Obrigada por fazer parte dessa edição.`),
+
+    mk('conferencia','Conversão','Confirmação de inscrição','D0','E-mail','Confirmar inscrição e reforçar preparação',
+`Assunto: Sua inscrição na Conferência de Carreira está confirmada
+
+Oi, {nome}! Tudo bem?
+
+Sua inscrição na Conferência de Carreira Na Prática está confirmada.
+
+O evento será presencial, gratuito e acontece em São Paulo no dia 10/08/2026, reunindo empresas, oportunidades e experiências práticas de carreira.
+
+Importante: acompanhe os próximos e-mails e mensagens no WhatsApp. A preparação pré-evento faz parte da experiência e pode te ajudar a chegar mais pronto para aproveitar as oportunidades.`),
+    mk('conferencia','Engajamento','Convite para grupo WhatsApp','D0/D1','WhatsApp','Levar participante para canal oficial',
+`Oi, {nome}! Bem-vindo(a) à Conferência de Carreira Na Prática.
+
+Este grupo será nosso canal oficial para avisos, preparação, lembretes e orientações do evento.
+
+Fique de olho por aqui, porque vamos compartilhar conteúdos importantes para você chegar mais preparado(a) para conversar com empresas e aproveitar as oportunidades.`),
+    mk('conferencia','Nutrição','Preparação: como se posicionar','D-21','WhatsApp','Preparar participante para processos e networking',
+`Provocação para começar sua preparação:
+
+Quando uma empresa pergunta "me fale sobre você", o que você responde?
+
+Na Conferência de Carreira, você terá contato direto com empresas e oportunidades. Por isso, comece a organizar uma resposta simples:
+- quem você é
+- o que está buscando
+- quais experiências mostram seu potencial
+- por que aquela oportunidade faz sentido
+
+Clareza aumenta muito sua chance de aproveitar bem o evento.`),
+    mk('conferencia','Nutrição','Como conversar com recrutadores','D-14','WhatsApp','Dar repertório prático para relacionamento com empresas',
+`Dica rápida para conversar com recrutadores:
+
+Não chegue perguntando apenas "vocês têm vaga?".
+
+Experimente:
+"Estou buscando oportunidades em {área}. Tenho experiência/interesse em {tema}. Quais perfis vocês costumam buscar?"
+
+Isso mostra preparo, direcionamento e maturidade profissional.`),
+    mk('conferencia','Conversão','Empresas, vagas e urgência','D-7','WhatsApp + E-mail','Reforçar valor do evento e reduzir no-show',
+`Falta 1 semana para a Conferência de Carreira.
+
+Você estará em um ambiente com empresas, vagas, talks, relacionamento e oportunidades reais de conexão.
+
+Para aproveitar bem:
+1. Revise seu currículo.
+2. Prepare sua apresentação pessoal.
+3. Veja quais áreas fazem sentido para você.
+4. Chegue com intenção clara.
+
+Esse pode ser um ponto de virada na sua trajetória.`),
+    mk('conferencia','Conversão','Lembrete D-1','D-1','WhatsApp','Garantir presença no evento',
+`É amanhã!
+
+A Conferência de Carreira acontece presencialmente em São Paulo no dia 10/08/2026.
+
+Separe seus documentos, revise sua rota, carregue o celular e chegue com antecedência. A experiência foi pensada para quem quer se preparar, se conectar e acessar oportunidades de carreira.
+
+Nos vemos lá.`),
+    mk('conferencia','Engajamento','Pós-evento e próximos passos','D+1','E-mail','Manter relacionamento e orientar continuidade',
+`Oi, {nome}!
+
+Obrigada por participar da Conferência de Carreira Na Prática.
+
+Agora é hora de organizar próximos passos:
+- salve contatos importantes
+- revise empresas com as quais conversou
+- acompanhe retornos de processos
+- atualize seu plano de ação
+
+Continue acompanhando nossos canais para novas oportunidades e conteúdos de carreira.`),
+    mk('conferencia','Engajamento','NPS da Conferência','D+3','E-mail/WhatsApp','Coletar satisfação e impacto',
+`Queremos ouvir você.
+
+Como foi sua experiência na Conferência de Carreira?
+
+Sua resposta ajuda a melhorar as próximas edições e entender o impacto do evento na jornada dos participantes.
+
+Responda aqui:
+{link_nps}
+
+Obrigada por construir essa experiência com a gente.`)
+  ];
+}
+
+function renderDashboard(){
+  const cert=statusCertText();
+  const campAll=sumCampaigns();
+  const nao=db.reguas.filter(r=>r.status!=='Enviada').length;
+  const sent=db.reguas.filter(r=>r.status==='Enviada').length;
+  const atrasadas=db.tarefas.filter(t=>t.status!=='Concluída'&&t.prazo&&new Date(t.prazo)<new Date(today())).length;
+  document.getElementById('dashboard').innerHTML=`
+  <div class="grid">
+    ${metric('Certificados',badge(cert.text,cert.cls),'Status operacional')}
+    ${metric('Último envio',fmt(db.cert.data),'Data registrada no painel')}
+    ${metric('Mensagens enviadas',sent,'Réguas de comunicação')}
+    ${metric('Mensagens pendentes',nao,'Não enviadas/agendadas')}
+    ${metric('Disparos Zenvia',campAll.enviados,'Campanhas importadas')}
+    ${metric('Resposta geral',pct(campAll.respostas,campAll.entregues)+'%','Respostas / entregues')}
+    ${metric('Tarefas abertas',db.tarefas.filter(t=>t.status!=='Concluída').length,'Cruzadas por produto')}
+    ${metric('Tarefas atrasadas',atrasadas,'Revisar hoje')}
+    <div class="card s6">
+      <div class="title"><h2>Leitura sênior da operação</h2><button class="smallbtn" onclick="openTab('analise')">Abrir análise</button></div>
+      <div class="alert ${campAll.bounces>0?'infoal':'okal'}">
+        <b>Resumo</b><br>
+        <span class="small">
+        ${db.reguas.length} mensagens estruturadas · ${db.campanhas.length} campanhas Zenvia · ${db.tarefas.length} tarefas cadastradas.<br>
+        O sistema agora permite editar régua, versionar texto, acompanhar envio e cruzar campanhas com tarefas por produto.
+        </span>
+      </div>
+    </div>
+    <div class="card s6">
+      <div class="title"><h2>Produtos</h2><button class="smallbtn" onclick="openTab('produtos')">Abrir produtos</button></div>
+      ${productHealth('carreira')}
+      ${productHealth('conferencia')}
+    </div>
+  </div>`;
+}
+function metric(l,v,h){return `<div class="card metric s3"><div class="lbl">${l}</div><div class="val">${v}</div><div class="hint">${h}</div></div>`}
+function statusCertText(){
+  if(db.cert.disparados==='sim')return {text:'Enviados',cls:'ok'};
+  if(db.cert.prontos==='sim')return {text:'Prontos para envio',cls:'warn'};
+  return {text:'Não há prontos',cls:'gray'};
+}
+function sumCampaigns(produto){
+  const rows=produto?db.campanhas.filter(c=>c.produto===produto):db.campanhas;
+  return rows.reduce((s,r)=>({enviados:s.enviados+(+r.enviados||0),entregues:s.entregues+(+r.entregues||0),respostas:s.respostas+(+r.respostas||0),bounces:s.bounces+(+r.bounces||0)}),{enviados:0,entregues:0,respostas:0,bounces:0});
+}
+function productHealth(p){
+  let s=sumCampaigns(p), tarefas=db.tarefas.filter(t=>t.produto===p&&t.status!=='Concluída').length, reg=db.reguas.filter(r=>r.produto===p), sent=reg.filter(r=>r.status==='Enviada').length;
+  return `<div style="margin:10px 0 14px">
+    <b>${PRODUCTS[p].nome}</b><br>
+    <span class="small">${PRODUCTS[p].data}</span>
+    <div class="kpi"><span>Envio régua</span><div class="track"><div class="bar" style="width:${pct(sent,reg.length)}%"></div></div><b>${pct(sent,reg.length)}%</b></div>
+    <div class="small">${s.enviados} disparos · ${pct(s.entregues,s.enviados)}% entrega · ${pct(s.respostas,s.entregues)}% resposta · ${tarefas} tarefas abertas</div>
+  </div>`;
+}
+
+function renderCertificados(){
+  const st=statusCertText();
+  document.getElementById('certificados').innerHTML=`
+  <div class="grid">
+    <div class="card s7">
+      <div class="title"><h2>Certificados</h2><span class="small">Separado dos produtos. Sem lista individual.</span></div>
+      <div class="form">
+        <div class="f6"><label>Certificados prontos para envio?</label><select id="cert-prontos"><option value="sim">Sim</option><option value="nao">Não</option></select></div>
+        <div class="f6"><label>Disparados?</label><select id="cert-disparados"><option value="sim">Sim</option><option value="nao">Não</option></select></div>
+        <div class="f6"><label>Data do último envio</label><input type="date" id="cert-data"></div>
+        <div class="f6"><label>Link dos certificados</label><input id="cert-link" placeholder="https://drive.google.com/..."></div>
+        <div class="f12"><button class="primary" onclick="saveCert()">Salvar status</button></div>
+      </div>
+    </div>
+    <div class="card s5">
+      <div class="title"><h2>Resultado</h2></div>
+      <div class="alert ${st.cls==='ok'?'okal':st.cls==='warn'?'infoal':''}">
+        <b>${badge(st.text,st.cls)}</b><br><br>
+        <span class="small">Último envio: ${fmt(db.cert.data)}<br>Link: ${db.cert.link?`<a target="_blank" href="${esc(db.cert.link)}">abrir certificados</a>`:'não informado'}</span>
+      </div>
+    </div>
+  </div>`;
+  setTimeout(()=>{setv('cert-prontos',db.cert.prontos);setv('cert-disparados',db.cert.disparados);setv('cert-data',db.cert.data);setv('cert-link',db.cert.link)},0);
+}
+function saveCert(){db.cert={prontos:get('cert-prontos'),disparados:get('cert-disparados'),data:get('cert-data'),link:get('cert-link')};save();toast('Certificados salvos')}
+
+function renderProdutos(){
+  document.getElementById('produtos').innerHTML=`
+  ${productTabs('renderProdutos')}
+  <div class="grid">
+    <div class="card s12">
+      <div class="title">
+        <div><h2>${PRODUCTS[product].nome}</h2><div class="small">${PRODUCTS[product].desc}</div></div>
+        <div><button onclick="addManualCampaign('${product}')">+ Campanha manual</button></div>
+      </div>
+    </div>
+    <div class="card s6">
+      <div class="title"><h2>Importar Zenvia</h2><span class="small">Campanhas e disparos</span></div>
+      <label class="upload">↑<strong>Subir CSV Zenvia</strong><p>Colunas esperadas: produto, campanha, canal, enviados, entregues, respostas, bounces, data.</p><input type="file" accept=".csv" onchange="readCSV(event,'${product}','zenvia')" style="display:none"></label>
+      <br><button class="smallbtn" onclick="downloadCSV('modelo_zenvia.csv',templateZenvia())">Baixar modelo Zenvia</button>
+    </div>
+    <div class="card s6">
+      <div class="title"><h2>Importar Salesforce</h2><span class="small">Base de inscritos/status</span></div>
+      <label class="upload">↑<strong>Subir CSV Salesforce</strong><p>Colunas livres. O sistema guarda e mostra uma prévia por produto.</p><input type="file" accept=".csv" onchange="readCSV(event,'${product}','salesforce')" style="display:none"></label>
+      <br><button class="smallbtn" onclick="downloadCSV('modelo_salesforce.csv',templateSalesforce())">Baixar modelo Salesforce</button>
+    </div>
+    <div class="card s4">${productHealth(product)}</div>
+    <div class="card s8">
+      <div class="title"><h2>Campanhas Zenvia — ${PRODUCTS[product].curto}</h2><button class="smallbtn" onclick="copyCampaignSummary('${product}')">Copiar resumo</button></div>
+      ${campaignTable(product)}
+    </div>
+    <div class="card s12">
+      <div class="title"><h2>Prévia Salesforce — ${PRODUCTS[product].curto}</h2></div>
+      ${sfTable(product)}
+    </div>
+  </div>`;
+}
+function productTabs(fn){return `<div class="product-tabs">${Object.keys(PRODUCTS).map(k=>`<button class="${product===k?'on':''}" onclick="product='${k}';${fn}()">${PRODUCTS[k].nome}</button>`).join('')}</div>`}
+function campaignTable(p){
+  let rows=db.campanhas.filter(r=>r.produto===p);
+  return table(['Campanha','Canal','Data','Enviados','Entregues','Entrega','Respostas','Resposta','Bounces',''],rows.map((r,i)=>[r.campanha,r.canal,fmt(r.data),r.enviados,r.entregues,pct(r.entregues,r.enviados)+'%',r.respostas,pct(r.respostas,r.entregues)+'%',r.bounces,`<button class="smallbtn danger" onclick="removeCampaign('${r.id}')">Excluir</button>`]));
+}
+function sfTable(p){
+  let rows=db.salesforce[p]||[];
+  if(!rows.length)return '<div class="small">Nenhuma base Salesforce importada para este produto.</div>';
+  let keys=Object.keys(rows[0]).slice(0,10);
+  return `<div class="small">${rows.length} linhas carregadas. Mostrando as primeiras 20.</div>`+table(keys,rows.slice(0,20).map(r=>keys.map(k=>esc(r[k]))));
+}
+function addManualCampaign(p){
+  let campanha=prompt('Nome da campanha:');if(!campanha)return;
+  let canal=prompt('Canal:', 'WhatsApp')||'WhatsApp';
+  let enviados=+prompt('Enviados:', '0')||0;
+  let entregues=+prompt('Entregues:', '0')||0;
+  let respostas=+prompt('Respostas:', '0')||0;
+  let bounces=+prompt('Bounces:', '0')||0;
+  db.campanhas.push({id:uid(),produto:p,campanha,canal,data:today(),enviados,entregues,respostas,bounces});
+  save();
+}
+function removeCampaign(id){if(confirm('Excluir campanha?')){db.campanhas=db.campanhas.filter(c=>c.id!==id);save()}}
+function copyCampaignSummary(p){
+  let s=db.campanhas.filter(c=>c.produto===p).map(r=>`${r.campanha}: ${r.enviados} enviados, ${r.entregues} entregues (${pct(r.entregues,r.enviados)}%), ${r.respostas} respostas (${pct(r.respostas,r.entregues)}%), ${r.bounces} bounces`).join('\n');
+  copy(s||'Sem campanhas cadastradas');
+}
+
+function renderReguas(){
+  let regs=db.reguas.filter(r=>r.produto===product);
+  if(tipoFiltro!=='Todos')regs=regs.filter(r=>r.tipo===tipoFiltro);
+  if(statusFiltro!=='Todos')regs=regs.filter(r=>r.status===statusFiltro);
+  document.getElementById('reguas').innerHTML=`
+  <div class="floating card s12" style="margin-bottom:14px">
+    <div class="title">
+      <div><h2>Régua — ${PRODUCTS[product].nome}</h2><div class="small">Textos completos, editáveis, filtrados por produto, tipo e status.</div></div>
+      <div class="actions"><button class="primary" onclick="newRegua('${product}')">+ Nova mensagem</button><button onclick="copyAllReguas('${product}')">Copiar textos</button><button onclick="downloadCSV('regua_${product}.csv',exportReguaCSV('${product}'))">Exportar régua CSV</button></div>
+    </div>
+    ${productTabs('renderReguas')}
+    <div class="filters">
+      ${tipos.map(t=>`<button class="${tipoFiltro===t?'on':''}" onclick="tipoFiltro='${t}';renderReguas()">${t}</button>`).join('')}
+      <span style="width:20px"></span>
+      ${['Todos','Enviada','Não enviada','Agendada','Pausada'].map(s=>`<button class="${statusFiltro===s?'on':''}" onclick="statusFiltro='${s}';renderReguas()">${s}</button>`).join('')}
+    </div>
+  </div>
+  <div class="grid"><div class="s12">${regs.length?regs.map(reguaCard).join(''):'<div class="card"><b>Nenhuma mensagem neste filtro.</b></div>'}</div></div>`;
+}
+function reguaCard(r){
+  let campOptions=[''].concat(db.campanhas.filter(c=>c.produto===r.produto).map(c=>c.campanha));
+  return `<div class="regua-card" id="card-${r.id}">
+    <div>
+      <div class="regua-head">
+        <div>
+          ${badge(r.tipo,tipoClass(r.tipo))} ${badge(r.status,statusClass(r.status))}
+          <div class="regua-title">${esc(r.nome)}</div>
+          <div class="meta">${esc(r.quando)} · ${esc(r.canal)} · ${esc(r.objetivo||'')}</div>
+        </div>
+        <button class="smallbtn" onclick="copy(getReguaText('${r.id}'))">Copiar</button>
+      </div>
+      <div class="msgbox">
+        <label>Texto editável</label>
+        <textarea id="txt-${r.id}" oninput="markDirty('${r.id}')">${esc(r.texto)}</textarea>
+      </div>
+    </div>
+    <div class="side">
+      <div class="row"><label>Tipo</label><select id="tipo-${r.id}" onchange="updateRegua('${r.id}','tipo',this.value)">${['Nutrição','Conversão','Engajamento'].map(x=>`<option ${r.tipo===x?'selected':''}>${x}</option>`).join('')}</select></div>
+      <div class="row"><label>Nome da mensagem</label><input value="${esc(r.nome)}" onchange="updateRegua('${r.id}','nome',this.value)"></div>
+      <div class="row"><label>Quando</label><input value="${esc(r.quando)}" onchange="updateRegua('${r.id}','quando',this.value)"></div>
+      <div class="row"><label>Canal</label><input value="${esc(r.canal)}" onchange="updateRegua('${r.id}','canal',this.value)"></div>
+      <div class="row"><label>Objetivo</label><input value="${esc(r.objetivo||'')}" onchange="updateRegua('${r.id}','objetivo',this.value)"></div>
+      <div class="row"><label>Status de envio</label><select onchange="updateRegua('${r.id}','status',this.value)">${['Não enviada','Agendada','Enviada','Pausada'].map(x=>`<option ${r.status===x?'selected':''}>${x}</option>`).join('')}</select></div>
+      <div class="row"><label>Data do envio</label><input type="date" value="${esc(r.dataEnvio||'')}" onchange="updateRegua('${r.id}','dataEnvio',this.value)"></div>
+      <div class="row"><label>Campanha Zenvia vinculada</label><select onchange="updateRegua('${r.id}','campanhaZenvia',this.value)">${campOptions.map(x=>`<option ${r.campanhaZenvia===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
+      <div class="side-actions">
+        <button class="smallbtn primary" onclick="saveReguaText('${r.id}')">Salvar texto</button>
+        <button class="smallbtn" onclick="saveVersion('${r.id}')">Salvar versão</button>
+        <button class="smallbtn" onclick="duplicateRegua('${r.id}')">Duplicar</button>
+        <button class="smallbtn danger" onclick="deleteRegua('${r.id}')">Excluir</button>
+      </div>
+      <br>
+      <button class="smallbtn" style="width:100%" onclick="copy(aiPrompt('${r.id}'))">Copiar prompt IA</button>
+      ${versionsBox(r)}
+    </div>
+  </div>`;
+}
+function versionsBox(r){
+  if(!r.versions||!r.versions.length)return `<div class="small" style="margin-top:10px">Sem versões salvas ainda.</div>`;
+  return `<details style="margin-top:10px"><summary class="small">Histórico de versões (${r.versions.length})</summary>${r.versions.slice().reverse().map(v=>`<div class="version"><b>${fmt(v.date)}</b><br>${esc((v.text||'').slice(0,180))}${(v.text||'').length>180?'...':''}</div>`).join('')}</details>`;
+}
+function newRegua(p){
+  db.reguas.unshift({id:uid(),produto:p,tipo:'Nutrição',nome:'Nova mensagem',quando:'',canal:'WhatsApp',objetivo:'',texto:'Escreva aqui o texto da nova mensagem.',status:'Não enviada',dataEnvio:'',campanhaZenvia:'',versions:[]});
+  save();
+}
+function updateRegua(id,field,value){let r=db.reguas.find(x=>x.id===id);if(r){r[field]=value;save()}}
+function markDirty(id){let card=document.getElementById('card-'+id);if(card)card.style.borderColor='var(--orange)'}
+function saveReguaText(id){let r=db.reguas.find(x=>x.id===id), el=document.getElementById('txt-'+id);if(r&&el){r.texto=el.value;save();toast('Texto salvo')}}
+function saveVersion(id){let r=db.reguas.find(x=>x.id===id), el=document.getElementById('txt-'+id);if(r&&el){r.versions=r.versions||[];r.versions.push({date:today(),text:el.value});r.texto=el.value;save();toast('Versão salva')}}
+function duplicateRegua(id){let r=db.reguas.find(x=>x.id===id);if(r){let c=JSON.parse(JSON.stringify(r));c.id=uid();c.nome=r.nome+' — cópia';c.status='Não enviada';c.dataEnvio='';db.reguas.unshift(c);save()}}
+function deleteRegua(id){if(confirm('Excluir esta mensagem da régua?')){db.reguas=db.reguas.filter(x=>x.id!==id);save()}}
+function getReguaText(id){let r=db.reguas.find(x=>x.id===id);let el=document.getElementById('txt-'+id);return el?el.value:(r?r.texto:'')}
+function aiPrompt(id){
+  let r=db.reguas.find(x=>x.id===id);let txt=getReguaText(id);
+  return `Atue como especialista sênior em CS, CX e CRM da Na Prática. Melhore esta mensagem da régua sem perder o tom humano, claro e objetivo.
+
+Produto: ${PRODUCTS[r.produto].nome}
+Tipo: ${r.tipo}
+Canal: ${r.canal}
+Momento: ${r.quando}
+Objetivo: ${r.objetivo}
+
+Mensagem atual:
+${txt}
+
+Entregue:
+1. versão curta para WhatsApp
+2. versão para e-mail
+3. CTA mais forte
+4. hipótese de melhoria de conversão/engajamento
+5. sugestão de teste A/B`;
+}
+function copyAllReguas(p){
+  copy(db.reguas.filter(r=>r.produto===p).map(r=>`[${r.tipo}] ${r.nome} — ${r.quando} — ${r.canal}\nStatus: ${r.status}\n\n${r.texto}`).join('\n\n---\n\n'));
+}
+function exportReguaCSV(p){
+  return [['produto','tipo','nome','quando','canal','objetivo','status','data_envio','campanha_zenvia','texto'],...db.reguas.filter(r=>r.produto===p).map(r=>[PRODUCTS[p].nome,r.tipo,r.nome,r.quando,r.canal,r.objetivo,r.status,r.dataEnvio,r.campanhaZenvia,r.texto])];
+}
+
+function renderTarefas(){
+  const rows=db.tarefas.filter(t=>product==='todos'||t.produto===product);
+  document.getElementById('tarefas').innerHTML=`
+  <div class="card floating" style="margin-bottom:14px">
+    <div class="title">
+      <div><h2>Tarefas por produto</h2><div class="small">Cruzadas com produto, tipo, prazo, responsável e status.</div></div>
+      <button class="primary" onclick="newTask()">+ Nova tarefa</button>
+    </div>
+    <div class="product-tabs">
+      <button class="${product==='todos'?'on':''}" onclick="product='todos';renderTarefas()">Todos</button>
+      ${Object.keys(PRODUCTS).map(k=>`<button class="${product===k?'on':''}" onclick="product='${k}';renderTarefas()">${PRODUCTS[k].nome}</button>`).join('')}
+    </div>
+  </div>
+  <div class="grid">
+    <div class="card s12">
+      ${taskTable(rows)}
+    </div>
+  </div>`;
+}
+function taskTable(rows){
+  return table(['Produto','Tarefa','Tipo','Prioridade','Prazo','Status','Responsável','Observação',''],rows.map(t=>[
+    PRODUCTS[t.produto]?.curto||t.produto,
+    `<input value="${esc(t.titulo)}" onchange="updateTask('${t.id}','titulo',this.value)">`,
+    `<select onchange="updateTask('${t.id}','tipo',this.value)">${['Régua','Zenvia','Salesforce','Certificados','Análise','Operação'].map(x=>`<option ${t.tipo===x?'selected':''}>${x}</option>`).join('')}</select>`,
+    `<select onchange="updateTask('${t.id}','prioridade',this.value)">${['Alta','Média','Baixa'].map(x=>`<option ${t.prioridade===x?'selected':''}>${x}</option>`).join('')}</select>`,
+    `<input type="date" value="${esc(t.prazo||'')}" onchange="updateTask('${t.id}','prazo',this.value)">`,
+    `<select onchange="updateTask('${t.id}','status',this.value)">${['Não iniciada','Em andamento','Concluída','Travada'].map(x=>`<option ${t.status===x?'selected':''}>${x}</option>`).join('')}</select>`,
+    `<input value="${esc(t.responsavel||'')}" onchange="updateTask('${t.id}','responsavel',this.value)">`,
+    `<input value="${esc(t.obs||'')}" onchange="updateTask('${t.id}','obs',this.value)">`,
+    `<button class="smallbtn danger" onclick="deleteTask('${t.id}')">Excluir</button>`
+  ]));
+}
+function newTask(){
+  let p=product==='todos'?'carreira':product;
+  db.tarefas.unshift({id:uid(),produto:p,titulo:'Nova tarefa',tipo:'Operação',prioridade:'Média',prazo:'',status:'Não iniciada',responsavel:'',obs:''});
+  save();
+}
+function updateTask(id,field,value){let t=db.tarefas.find(x=>x.id===id);if(t){t[field]=value;save()}}
+function deleteTask(id){if(confirm('Excluir tarefa?')){db.tarefas=db.tarefas.filter(t=>t.id!==id);save()}}
+
+function renderAnalise(){
+  const txt=analysisText();
+  document.getElementById('analise').innerHTML=`
+  <div class="grid">
+    <div class="card s7">
+      <div class="title"><h2>Análise executiva automática</h2><button onclick="copy(document.getElementById('ana').innerText)">Copiar análise</button></div>
+      <div id="ana" class="template">${esc(txt)}</div>
+    </div>
+    <div class="card s5">
+      <div class="title"><h2>Prompt sênior para IA</h2><button onclick="copy(document.getElementById('promptIA').innerText)">Copiar prompt</button></div>
+      <div id="promptIA" class="template">${esc(promptSenior())}</div>
+    </div>
+    <div class="card s12">
+      <div class="title"><h2>Campanhas com baixa performance</h2></div>
+      ${lowPerformanceTable()}
+    </div>
+  </div>`;
+}
+function analysisText(){
+  let c=sumCampaigns('carreira'), f=sumCampaigns('conferencia'), total=sumCampaigns();
+  let regSent=db.reguas.filter(r=>r.status==='Enviada').length;
+  let regTotal=db.reguas.length;
+  let taskOpen=db.tarefas.filter(t=>t.status!=='Concluída').length;
+  let taskLate=db.tarefas.filter(t=>t.status!=='Concluída'&&t.prazo&&new Date(t.prazo)<new Date(today())).length;
+  return `RESUMO EXECUTIVO — CS/CX/CRM
+
+1. Certificados
+- Status atual: ${statusCertText().text}
+- Último envio: ${fmt(db.cert.data)}
+- Link: ${db.cert.link||'não informado'}
+
+2. Régua de comunicação
+- Total de mensagens: ${regTotal}
+- Enviadas: ${regSent}
+- Pendentes/agendadas/pausadas: ${regTotal-regSent}
+- Cobertura de envio: ${pct(regSent,regTotal)}%
+
+3. Carreira de Excelência
+- Disparos: ${c.enviados}
+- Entrega: ${pct(c.entregues,c.enviados)}%
+- Resposta: ${pct(c.respostas,c.entregues)}%
+- Bounces: ${c.bounces}
+
+4. Conferência de Carreira
+- Disparos: ${f.enviados}
+- Entrega: ${pct(f.entregues,f.enviados)}%
+- Resposta: ${pct(f.respostas,f.entregues)}%
+- Bounces: ${f.bounces}
+
+5. Tarefas
+- Abertas: ${taskOpen}
+- Atrasadas: ${taskLate}
+
+LEITURA SÊNIOR
+- Se a régua tem muitas mensagens não enviadas, o gargalo é operação, não estratégia.
+- Se campanhas têm boa entrega e baixa resposta, o problema tende a estar em copy, CTA, momento ou segmentação.
+- Se bounces crescem, o problema é qualidade de base e deve ser tratado antes de novos disparos.
+- Produtos não devem ser misturados: Carreira é jornada educacional; Conferência é conversão para evento e oportunidade.
+
+PRÓXIMAS AÇÕES
+1. Revisar mensagens não enviadas por produto.
+2. Vincular cada mensagem enviada à campanha Zenvia correspondente.
+3. Criar tarefa para qualquer campanha com entrega <90% ou resposta <20%.
+4. Salvar versão sempre que ajustar uma copy relevante.
+5. Exportar backup JSON semanalmente.`;
+}
+function promptSenior(){
+  return `Atue como analista sênior especialista em CS, CX e CRM. Analise a operação abaixo como se fosse um diagnóstico profissional.
+
+Dados:
+${JSON.stringify(db,null,2)}
+
+Quero:
+1. diagnóstico executivo
+2. principais gargalos por produto
+3. melhoria da régua de comunicação
+4. oportunidades de nutrição, conversão e engajamento
+5. tarefas prioritárias da semana
+6. hipóteses de teste A/B
+7. análise de qualidade de base Zenvia/Salesforce
+8. próximos passos claros para uma analista de CS/CX/CRM.`;
+}
+function lowPerformanceTable(){
+  let rows=db.campanhas.filter(c=>pct(c.entregues,c.enviados)<90||pct(c.respostas,c.entregues)<20||(+c.bounces||0)>0);
+  return table(['Produto','Campanha','Entrega','Resposta','Bounces','Diagnóstico','Ação'],rows.map(c=>{
+    let diag=[];
+    if(pct(c.entregues,c.enviados)<90)diag.push('entrega baixa');
+    if(pct(c.respostas,c.entregues)<20)diag.push('resposta baixa');
+    if((+c.bounces||0)>0)diag.push('há bounces');
+    return [PRODUCTS[c.produto]?.curto||c.produto,c.campanha,pct(c.entregues,c.enviados)+'%',pct(c.respostas,c.entregues)+'%',c.bounces,diag.join(', '),`<button class="smallbtn" onclick="taskFromCampaign('${c.id}')">Criar tarefa</button>`]
+  }));
+}
+function taskFromCampaign(id){
+  let c=db.campanhas.find(x=>x.id===id);if(!c)return;
+  db.tarefas.unshift({id:uid(),produto:c.produto,titulo:'Revisar campanha: '+c.campanha,tipo:'Zenvia',prioridade:'Alta',prazo:today(),status:'Não iniciada',responsavel:'',obs:'Criada a partir de baixa performance.'});
+  save();toast('Tarefa criada');
+}
+
+function renderConfig(){
+  document.getElementById('config').innerHTML=`
+  <div class="grid">
+    <div class="card s12">
+      <h2>Como usar este sistema</h2><br>
+      <p><b>1. Certificados:</b> atualize apenas status geral, disparados, data e link. Certificados não entram nos produtos.</p>
+      <p><b>2. Produtos:</b> importe Zenvia e Salesforce separadamente para Carreira de Excelência e Conferência de Carreira.</p>
+      <p><b>3. Réguas:</b> edite os textos diretamente no card, salve versão, duplique, exclua ou crie novas mensagens.</p>
+      <p><b>4. Status:</b> cada mensagem tem status de envio, data e campanha Zenvia vinculada.</p>
+      <p><b>5. Tarefas:</b> cruze tarefa por produto. Use para acompanhar ajustes de régua, campanhas, base e análise.</p>
+      <p><b>6. Backup:</b> use Backup JSON semanalmente. Os dados ficam no navegador via localStorage.</p>
+      <br>
+      <button onclick="downloadTemplates()">Baixar modelos CSV</button>
+      <button onclick="window.print()">Imprimir / salvar PDF</button>
+    </div>
+  </div>`;
+}
+
+function table(head,rows){
+  return `<div style="overflow:auto"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows&&rows.length?rows.map(r=>`<tr>${r.map(c=>`<td>${c??'—'}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${head.length}" class="small">Nada cadastrado ainda.</td></tr>`}</tbody></table></div>`;
+}
+
+function readCSV(ev,p,type){
+  let f=ev.target.files[0];if(!f)return;
+  let reader=new FileReader();
+  reader.onload=()=>{
+    let rows=parseCSV(reader.result);
+    if(type==='zenvia'){
+      let norm=normalizeZenvia(rows,p);
+      db.campanhas=db.campanhas.filter(c=>c.produto!==p).concat(norm);
+    }else{
+      db.salesforce[p]=rows;
+    }
+    save();toast('Planilha carregada');
+  };
+  reader.readAsText(f,'UTF-8');
+}
+function parseCSV(txt){
+  let lines=txt.replace(/\r/g,'').split('\n').filter(x=>x.trim().length);
+  if(!lines.length)return [];
+  let sep=(lines[0].match(/;/g)||[]).length>(lines[0].match(/,/g)||[]).length?';':',';
+  let head=splitLine(lines[0],sep).map(h=>h.trim());
+  return lines.slice(1).map(l=>{let vals=splitLine(l,sep);let o={};head.forEach((h,i)=>o[h]=vals[i]||'');return o});
+}
+function splitLine(line,sep){
+  let out=[],cur='',q=false;
+  for(let i=0;i<line.length;i++){
+    let ch=line[i];
+    if(ch==='"'){q=!q;continue}
+    if(ch===sep&&!q){out.push(cur);cur=''}else cur+=ch
+  }
+  out.push(cur);return out;
+}
+function normKey(k){return String(k||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function findVal(row,names){let keys=Object.keys(row);let k=keys.find(k=>names.some(n=>normKey(k).includes(n)));return k?row[k]:''}
+function num(x){return +(String(x||'').replace(/\./g,'').replace(',','.').replace(/[^\d.]/g,''))||0}
+function normalizeZenvia(rows,p){
+  return rows.map(r=>({
+    id:uid(),
+    produto:(findVal(r,['produto'])||p).toLowerCase().includes('confer')?'conferencia':(findVal(r,['produto'])||p).toLowerCase().includes('excel')?'carreira':p,
+    campanha:findVal(r,['campanha','campaign','nome'])||'Campanha sem nome',
+    canal:findVal(r,['canal','channel'])||'WhatsApp',
+    data:findVal(r,['data','date'])||today(),
+    enviados:num(findVal(r,['enviado','disparado','sent','total'])),
+    entregues:num(findVal(r,['entregue','delivered','recebido'])),
+    respostas:num(findVal(r,['resposta','reply','respondido'])),
+    bounces:num(findVal(r,['bounce','falha','erro','failed','bloqueio']))
+  })).filter(r=>r.campanha||r.enviados||r.entregues);
+}
+function exportJSON(){let b=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup_cs_ops_napratica_nivel2.json';a.click()}
+function importJSON(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{db=JSON.parse(r.result);save();toast('Backup restaurado')}catch(err){alert('Arquivo inválido')}};r.readAsText(f)}
+function downloadCSV(name,rows){
+  let csv=rows.map(r=>r.map(x=>`"${String(x??'').replace(/"/g,'""')}"`).join(';')).join('\n');
+  let blob=new Blob([csv],{type:'text/csv;charset=utf-8'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+}
+function templateZenvia(){return [['produto','campanha','canal','data','enviados','entregues','respostas','bounces'],['carreira','Boas-vindas CE','WhatsApp','2026-05-01','320','309','188','11'],['conferencia','Confirmação inscrição','E-mail','2026-07-20','1200','1130','180','70']]}
+function templateSalesforce(){return [['produto','nome','email','whatsapp','cidade','status','presenca','origem','observacao'],['carreira','Nome Exemplo','email@exemplo.com','11999999999','São Paulo','Inscrito','Não informado','LP',''],['conferencia','Nome Exemplo','email@exemplo.com','11999999999','São Paulo','Confirmado','Pendente','LP','']]}
+function templateTarefas(){return [['produto','tarefa','tipo','prioridade','prazo','status','responsavel','observacao'],['carreira','Revisar régua D-7','Régua','Alta','2026-05-16','Não iniciada','CS',''],['conferencia','Validar campanha de aquecimento','Zenvia','Média','2026-07-27','Não iniciada','CS','']]}
+function downloadTemplates(){downloadCSV('modelo_zenvia.csv',templateZenvia());setTimeout(()=>downloadCSV('modelo_salesforce.csv',templateSalesforce()),400);setTimeout(()=>downloadCSV('modelo_tarefas.csv',templateTarefas()),800)}
+function seed(){
+  if(!confirm('Carregar exemplos? Isso substitui os dados atuais.'))return;
+  db=base();
+  db.cert={prontos:'sim',disparados:'nao',data:'',link:'https://drive.google.com/'};
+  db.campanhas=[
+    {id:uid(),produto:'carreira',campanha:'Boas-vindas CE',canal:'WhatsApp',data:'2026-05-01',enviados:320,entregues:309,respostas:188,bounces:11},
+    {id:uid(),produto:'carreira',campanha:'Lembrete presencial D-7',canal:'WhatsApp',data:'2026-05-16',enviados:310,entregues:302,respostas:206,bounces:8},
+    {id:uid(),produto:'conferencia',campanha:'Confirmação inscrição Conferência',canal:'E-mail',data:'2026-07-20',enviados:1200,entregues:1130,respostas:180,bounces:70},
+    {id:uid(),produto:'conferencia',campanha:'Aquecimento empresas e vagas',canal:'WhatsApp',data:'2026-08-03',enviados:850,entregues:821,respostas:390,bounces:29}
+  ];
+  db.tarefas=[
+    {id:uid(),produto:'carreira',titulo:'Revisar mensagens D-7 e D-1',tipo:'Régua',prioridade:'Alta',prazo:'2026-05-15',status:'Não iniciada',responsavel:'CS',obs:'Garantir tom e CTA'},
+    {id:uid(),produto:'conferencia',titulo:'Preparar campanha de aquecimento D-14',tipo:'Zenvia',prioridade:'Alta',prazo:'2026-07-27',status:'Em andamento',responsavel:'CS',obs:'Vincular à régua'}
+  ];
+  save();
+}
+initTabs();renderDashboard();
+</script>
+</body>
+</html>
